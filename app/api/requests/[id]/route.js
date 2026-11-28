@@ -19,7 +19,7 @@ async function getOr404(id) {
 
 export async function GET(req, { params }) {
   try {
-    const id = parseId(params.id);
+    const id = parseId((await params).id);
     const row = await getOr404(id);
     const notes = await query(
       'SELECT id, author, body, created_at FROM request_notes WHERE request_id = $1 ORDER BY created_at ASC, id ASC',
@@ -36,7 +36,7 @@ const EDITABLE = ['customer_name', 'customer_email', 'order_number', 'item_name'
 
 export async function PATCH(req, { params }) {
   try {
-    const id = parseId(params.id);
+    const id = parseId((await params).id);
     const existing = await getOr404(id);
 
     if (DECIDED_STATUSES.includes(existing.status)) {
@@ -86,7 +86,7 @@ export async function PATCH(req, { params }) {
 // DELETE — take off the desk (Rule 5). Soft removal, never destroys the record.
 export async function DELETE(req, { params }) {
   try {
-    const id = parseId(params.id);
+    const id = parseId((await params).id);
     const existing = await getOr404(id);
     if (existing.status !== 'Open' && existing.status !== 'Rejected') {
       throw conflict('REMOVAL_NOT_ALLOWED', `Only Open or Rejected requests can be removed. This request is ${existing.status}.`);

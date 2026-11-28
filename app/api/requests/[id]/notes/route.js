@@ -6,7 +6,7 @@ const { badRequest, notFound, handleError } = require('../../../../../lib/errors
 // append-only: the API offers no edit or delete.
 export async function POST(req, { params }) {
   try {
-    const id = Number(params.id);
+    const id = Number((await params).id);
     if (!Number.isInteger(id) || id <= 0) throw badRequest('Invalid request id.');
     const { rows } = await query(
       'SELECT id, removed_at FROM return_requests WHERE id = $1', [id]

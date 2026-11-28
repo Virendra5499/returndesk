@@ -7,7 +7,7 @@ const { badRequest, notFound, conflict, handleError } = require('../../../../../
 // Enforces Rule 1 (legal transitions) and Rule 2 (approval needs a resolution).
 export async function POST(req, { params }) {
   try {
-    const id = Number(params.id);
+    const id = Number((await params).id);
     if (!Number.isInteger(id) || id <= 0) throw badRequest('Invalid request id.');
 
     const { rows } = await query('SELECT * FROM return_requests WHERE id = $1', [id]);
